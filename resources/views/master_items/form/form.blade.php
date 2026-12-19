@@ -1,4 +1,4 @@
-<form method="POST">
+<form method="POST" enctype="multipart/form-data">
     @csrf
     @if($method == 'edit')
     <div class="form-group">
@@ -46,6 +46,26 @@
             <optio @if($selected == 'Umum') selected @endif>Umum</option>
             <optio @if($selected == 'ATK') selected @endif>ATK</option>
         </select>
+    </div>
+    @php $kategori_terpilih = old('kategori', collect($item->kategori ?? [])->pluck('id')->all()); @endphp
+    <div class="form-group">
+        <label>Kategori</label>
+        <select class="form-control" name="kategori[]" multiple>
+            @foreach($kategori as $k)
+            <option value="{{$k->id}}" @if(in_array($k->id, $kategori_terpilih)) selected @endif>{{$k->nama}}</option>
+            @endforeach
+        </select>
+        <small class="text-muted">Tahan Ctrl untuk memilih lebih dari satu</small>
+    </div>
+    <div class="form-group">
+        <label>Foto</label>
+        @if(!empty($item->foto))
+            <div><img src="{{ asset('foto/' . $item->foto) }}" width="100" class="mb-2"></div>
+        @endif
+        <input type="file" class="form-control" name="foto" accept="image/png,image/jpeg">
+        @error('foto')
+        <small class="text-danger">{{ $message }}</small>
+        @enderror
     </div>
 
     <button class="btn btn-primary mt-3">Submit</button>
